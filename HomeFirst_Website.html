@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeFirst+ Hospital at Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE  everyday-explainer with a clinical, evidence-led tone: a student research artefact read by tutors
+   IDEA   an NHS-style bedside observation chart: coloured early-warning bands, hanging numbers, obs traces
+   PICTURE a house cut-away: patient in armchair, wrist sensor, home hub, live vital trace running to a clinical hub
+   COLOUR white ground, deep petrol ink-field, coral home colour, early-warning amber used only for alerts
+   TYPE   Plus Jakarta Sans 800 display + Inter text
+   LAYOUT full-bleed petrol hero with the house scene; stat strip; sections alternate text/graphic; stack under 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1a1f);--ink:light-dark(#13232b,#e8eef0);--muted:light-dark(#566770,#9fb0b6);
+--petrol:light-dark(#0f4c5c,#0f4c5c);--petrol2:light-dark(#e3eff1,#15313a);--coral:light-dark(#e2553a,#f06a4f);--coral2:light-dark(#fde7e1,#3a1f19);
+--amber:#f2b705;--red:#d7263d;--line:light-dark(#d5e0e3,#24414a);--panel:light-dark(#f4f8f9,#122a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,54px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+h3{font-size:20px;font-weight:700;line-height:1.25}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--coral)}
+img,svg{max-width:100%}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px)}
+.brand{flex:none;font:800 19px "Plus Jakarta Sans",Inter,sans-serif;color:var(--petrol);white-space:nowrap;text-decoration:none}
+:root[data-theme=dark] .brand{color:#7fc4d3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{color:#7fc4d3}}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.links a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:10px 10px;border-radius:8px}
+.links a:hover,.links a:focus-visible{background:var(--petrol2)}
+.hero{background:#0f4c5c;color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#d6eaee;font-size:18px}
+.hero .meta{font-size:14px;color:#a9cfd7;margin-top:18px}
+.scene{width:100%;aspect-ratio:16/11;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:4px solid var(--coral)}
+.stat{padding:22px 18px;border-right:1px solid var(--line)}
+.stat b{display:block;font:800 clamp(30px,3.4vw,42px)/1 "Plus Jakarta Sans",Inter,sans-serif;color:var(--petrol);margin-bottom:8px;white-space:nowrap}
+:root[data-theme=dark] .stat b{color:#7fc4d3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stat b{color:#7fc4d3}}
+.stat span{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.callout{background:var(--coral2);border-radius:14px;padding:22px 24px;margin:8px 0 18px}
+.callout h3{margin-bottom:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.rows{display:grid;gap:10px;margin:6px 0 4px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.track{height:22px;background:var(--petrol2);border-radius:4px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--petrol);border-radius:0 4px 4px 0}
+.fill.occ{background:var(--coral)}
+.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:8px}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.layers{display:grid;gap:12px}
+.layer{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.layer .ic{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;background:var(--petrol);color:#fff;font:800 24px "Plus Jakarta Sans",Inter,sans-serif}
+.layer:nth-child(2) .ic{background:#3b7f8f}.layer:nth-child(3) .ic{background:var(--coral)}.layer:nth-child(4) .ic{background:#8a5a9e}
+.layer p{margin:0;font-size:15.5px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;background:var(--petrol2);border-radius:20px;padding:2px 10px;margin:6px 6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.journey{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.route{position:relative;padding-left:46px}
+.route::before{content:"";position:absolute;left:18px;top:10px;bottom:10px;width:6px;border-radius:3px;background:var(--petrol2)}
+.route .prog{position:absolute;left:18px;top:10px;width:6px;border-radius:3px;background:var(--coral);transition:height .6s ease}
+.stop{position:relative;padding:12px 14px;margin-bottom:8px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.stop:hover{background:var(--panel)}
+.stop.on{background:var(--panel);border-color:var(--line)}
+.stop .dot{position:absolute;left:-36px;top:14px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--petrol2);transition:.3s}
+.stop.done .dot,.stop.on .dot{border-color:var(--coral)}
+.stop.on .dot{background:var(--coral)}
+.stop h3{font-size:17px;margin:0}
+.stop p{display:none;margin:6px 0 0;font-size:15px}
+.stop.on p{display:block}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--petrol)}
+button:focus-visible,.stop:focus-visible,.cell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button.pri{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+button[aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--coral)}
+.screen{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg);box-shadow:0 8px 24px rgba(15,76,92,.12)}
+.screen .bar{background:var(--petrol);color:#fff;padding:10px 14px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pt{display:grid;grid-template-columns:minmax(0,1.3fr) 60px 70px minmax(0,1fr);gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.pt.head{font-size:12.5px;color:var(--muted);font-weight:600}
+.risk{font-weight:700;text-align:center;border-radius:6px;padding:3px 0;font-variant-numeric:tabular-nums}
+.r3{background:var(--red);color:#fff}.r2{background:var(--amber);color:#1b1b1b}.r1{background:var(--petrol2)}
+.spark{width:60px;height:22px}
+.mm{display:grid;grid-template-columns:11em repeat(5,minmax(0,1fr));gap:4px;font-size:13.5px}
+.mm .h{font-weight:700;padding:8px 6px;color:var(--muted);font-size:12.5px}
+.mm .dim{font-weight:700;padding:10px 8px;background:var(--panel);border-radius:8px;display:flex;align-items:center}
+.cell{padding:9px 9px;border-radius:8px;background:var(--panel);border:2px solid transparent;cursor:pointer;line-height:1.35;color:var(--ink)}
+.cell:hover{border-color:var(--line)}
+.cell.sel{background:var(--coral2);border-color:var(--coral)}
+.mmwrap{overflow-x:auto}
+.mm{min-width:860px}
+.score{display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;margin:14px 0}
+.score b{font:800 44px/1 "Plus Jakarta Sans",Inter,sans-serif;color:var(--coral);font-variant-numeric:tabular-nums}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 22px}
+.lv{border-radius:10px;padding:12px;color:#fff;font-size:13.5px;line-height:1.35}
+.lv b{display:block;font:800 17px "Plus Jakarta Sans",Inter,sans-serif;margin-bottom:4px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.card h3{font-size:18px}
+.card p{font-size:15px;margin:0}
+.db{display:grid;gap:14px;margin-top:10px}
+.dbr{display:grid;grid-template-columns:12em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.dbt{position:relative;height:30px}
+.dbt .ln{position:absolute;top:14px;height:3px;background:var(--line)}
+.dbt .pv,.dbt .ph{position:absolute;top:6px;width:18px;height:18px;border-radius:50%;transform:translateX(-50%);border:3px solid var(--bg)}
+.dbt .pv{background:var(--petrol)}.dbt .ph{background:var(--coral)}
+.dbt .lb{position:absolute;top:-14px;font-size:12.5px;font-weight:600;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rate{display:inline-block;font-weight:700;font-size:12.5px;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.hi{background:var(--red);color:#fff}.md{background:var(--amber);color:#1b1b1b}.lo{background:var(--petrol2);color:var(--ink)}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.phase{border-top:6px solid var(--petrol);padding:14px 4px 0}
+.phase:nth-child(2){border-color:#3b7f8f}.phase:nth-child(3){border-color:var(--coral)}
+.refs p{padding-left:2em;text-indent:-2em;font-size:14.5px;max-width:none;overflow-wrap:anywhere}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+footer{background:#0f4c5c;color:#d6eaee;font-size:14px}
+footer a{color:#fff}
+.pulse{stroke-dasharray:420;stroke-dashoffset:420;animation:trace 3.2s linear infinite}
+@keyframes trace{to{stroke-dashoffset:0}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pulse,.blink{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
+@media (max-width:860px){.hero .wrap,.two,.journey{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:minmax(0,1fr)}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.row{grid-template-columns:5.6em minmax(0,1fr) 3.8em}.dbr{grid-template-columns:minmax(0,1fr)}.pt{grid-template-columns:minmax(0,1fr) 52px 60px}.pt .why{display:none}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted);font-weight:600}}
+@media print{nav{position:static}.ctrl{display:none}.stop p{display:block}.pulse,.blink{animation:none;stroke-dashoffset:0}section{break-inside:auto}.layer,.card,.phase,.panel,.screen{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap">
+<a class="brand" href="#top">HomeFirst+</a>
+<div class="links">
+<a href="#problem">1 Problem</a><a href="#technology">2 Technology</a><a href="#how">3 How it works</a><a href="#maturity">4 Maturity model</a><a href="#evaluation">Evaluation</a><a href="#conclusion">5 Conclusion</a><a href="#references">6 References</a><a href="#ai">7 AI statement</a>
+</div></div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+<div>
+<h1>HomeFirst+: scaling NHS hospital at home with IoT and AI</h1>
+<p>Hospitals in England are full, yet the virtual wards meant to relieve them have stopped growing. HomeFirst+ is a proposed inclusion-first platform that combines medical-grade wearables, a no-Wi-Fi home hub and explainable AI so that more patients, including those who are offline, can be treated safely at home.</p>
+<p class="meta">Technology Innovation (CRN 59125-27) · Level 6 digital artefact · Problem area: healthcare applications · Student ID: insert before submission</p>
+</div>
+<svg class="scene" viewBox="0 0 640 440" role="img" aria-labelledby="scT">
+<title id="scT">Illustration: a patient in her armchair at home wears a wrist sensor; a home hub sends her vital signs to a clinical monitoring hub where a live trace is displayed.</title>
+<defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#145e70"/><stop offset="1" stop-color="#0f4c5c"/></linearGradient>
+<linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#fbeee6"/><stop offset="1" stop-color="#f3dfd3"/></linearGradient></defs>
+<rect width="640" height="440" fill="url(#sky)"/>
+<rect x="0" y="392" width="640" height="48" fill="#0b3a46"/>
+<g><polygon points="40,170 205,62 370,170" fill="#e2553a"/><polygon points="205,62 370,170 352,170 205,74" fill="#c4442c"/>
+<rect x="62" y="170" width="286" height="222" fill="url(#wall)"/><rect x="62" y="170" width="286" height="10" fill="#e6c9b9"/>
+<rect x="84" y="200" width="84" height="70" rx="4" fill="#bfe3ea"/><path d="M126 200v70M84 235h84" stroke="#fbeee6" stroke-width="5"/>
+<rect x="62" y="372" width="286" height="20" fill="#d9b9a6"/>
+<rect x="100" y="300" width="118" height="20" rx="8" fill="#0f4c5c"/><rect x="96" y="262" width="26" height="92" rx="10" fill="#0f4c5c"/><rect x="198" y="282" width="24" height="72" rx="10" fill="#0d4250"/>
+<rect x="104" y="320" width="112" height="34" rx="8" fill="#13586a"/><rect x="108" y="354" width="10" height="18" fill="#0b3a46"/><rect x="200" y="354" width="10" height="18" fill="#0b3a46"/>
+<circle cx="158" cy="246" r="17" fill="#c98b6b"/><path d="M141 242q2-20 17-20t17 18q-6-8-17-8t-17 10z" fill="#e9e4dd"/>
+<path d="M138 300q0-38 20-38t22 38z" fill="#e2553a"/><path d="M178 296l26 6" stroke="#c98b6b" stroke-width="9" stroke-linecap="round"/>
+<rect x="196" y="296" width="12" height="12" rx="3" fill="#13232b"/><circle cx="202" cy="302" r="3" fill="#f2b705" class="blink"/>
+<path d="M146 320h46v30" stroke="#33414a" stroke-width="12" stroke-linecap="round" fill="none"/>
+<rect x="262" y="318" width="64" height="54" rx="4" fill="#b57e5e"/><rect x="270" y="296" width="44" height="24" rx="6" fill="#ffffff"/><circle cx="282" cy="308" r="4" fill="#00a05a" class="blink"/><rect x="290" y="305" width="18" height="6" rx="3" fill="#cfd8dc"/>
+<path d="M286 284a14 14 0 0 1 14-14M280 278a24 24 0 0 1 26-22M274 272a34 34 0 0 1 38-30" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/></g>
+<path d="M330 240 C 400 200, 420 150, 470 150" stroke="#f2b705" stroke-width="3" stroke-dasharray="6 8" fill="none"/>
+<g><rect x="430" y="96" width="186" height="150" rx="12" fill="#0b2f39"/><rect x="440" y="106" width="166" height="110" rx="6" fill="#071f26"/>
+<path d="M448 170h24l8-22 10 44 9-34 7 12h20l8-16 10 30 8-14h34" stroke="#59e0b3" stroke-width="3" fill="none" class="pulse"/>
+<text x="448" y="128" fill="#bfe3ea" font-size="12" font-family="Inter">SpO₂ 93%  ·  HR 96  ·  RR 22</text>
+<rect x="540" y="196" width="58" height="14" rx="4" fill="#f2b705"/><text x="569" y="207" text-anchor="middle" font-size="10" font-weight="700" fill="#13232b" font-family="Inter">Risk ↑</text>
+<rect x="500" y="246" width="46" height="16" fill="#0b2f39"/><rect x="470" y="262" width="106" height="8" rx="4" fill="#0b2f39"/>
+<text x="523" y="292" text-anchor="middle" fill="#d6eaee" font-size="13" font-family="Inter" font-weight="600">Clinical hub</text></g>
+<text x="205" y="415" text-anchor="middle" fill="#d6eaee" font-size="13" font-family="Inter" font-weight="600">Patient's home</text>
+</svg>
+</div></header>
+
+<section class="stats" aria-label="Key figures">
+<div class="stat"><b>92%</b><span>average occupancy of general and acute hospital beds in 2025-26 (safe level: 85%)</span></div>
+<div class="stat"><b>3,558</b><span>patients a day received corridor care in October 2026</span></div>
+<div class="stat"><b>12,725</b><span>virtual ward "beds" in England, January 2026: only 98 more than a year earlier</span></div>
+<div class="stat"><b>£118 v £569</b><span>cost per bed day: one trust's hospital at home vs inpatient care</span></div>
+<div class="stat"><b>2.2m</b><span>UK adults offline; 66% are 65+ and 48% are in ill health</span></div>
+</section>
+<p class="band small muted" style="padding-top:8px;padding-bottom:0">Sources: National Audit Office (2026); PA Media (2026); Patient Safety Learning Hub (2026); Central London Community Healthcare NHS Trust [CLCH] (2025); Good Things Foundation (2026).</p>
+
+<main>
+<section class="band" id="problem"><div class="wrap">
+<h2>1. The problem: full hospitals, stalled virtual wards</h2>
+<div class="two">
+<div>
+<p>Hospital capacity in England is under sustained strain. General and acute beds averaged 92% occupancy in 2025-26, well above the 85% the Royal College of Emergency Medicine regards as safe, and patients admitted through A&amp;E now stay an average of 8.1 days, up from 7.3 in 2019-20 (National Audit Office [NAO], 2026). Four-hour A&amp;E performance reached 73.5% over winter 2025-26, short of the 78% aim for March 2026 (NHS England, 2026a), and corridor care hit an average of 3,558 patients a day in October 2026 (PA Media, 2026).</p>
+<p>Government policy answers this with the <em>10 Year Health Plan</em>, built on three shifts: hospital to community, analogue to digital and sickness to prevention (Department of Health and Social Care [DHSC], 2025). Virtual wards, also called hospital at home, sit at the meeting point of the first two shifts: they provide acute, consultant-led care at home, supported by remote monitoring (NHS England, 2024).</p>
+<p>Yet expansion has stalled. Capacity grew by only 98 beds (0.8%) between January 2025 and January 2026, compared with 992 the year before, after £450m of ring-fenced funding ended in March 2024 (Patient Safety Learning Hub, 2026). Demand is not the constraint: occupancy reached a record 90% in January 2026 (Patient Safety Learning Hub, 2026).</p>
+</div>
+<div class="panel">
+<h3>Use is rising; capacity is flat</h3>
+<div class="rows" id="vwRows"></div>
+<div class="legend"><span><i class="key" style="background:var(--petrol)"></i>Capacity (beds)</span><span><i class="key" style="background:var(--coral)"></i>Occupied</span></div>
+<p class="small muted" style="margin-top:10px">Selected months. Sources: Institute for Government (2025), July 2023 figures approximate; Patient Safety Learning Hub (2026); UK Parliament (2025).</p>
+<h3 style="margin-top:22px">Who is offline in the UK</h3>
+<div class="rows" id="exRows"></div>
+<p class="small muted" style="margin-top:10px">Share of the 2.2 million offline adults. Source: Good Things Foundation (2026).</p>
+</div>
+</div>
+<div class="grid3" style="margin-top:30px">
+<div class="card"><h3>1. Contested value</h3><p>Cost evidence points both ways. One trust's evaluation found hospital at home cost £118.49 per bed day against £569 for inpatient care (CLCH, 2025). A Wigan study instead estimated that each hospital bed day freed cost £935, against £536 for a hospital bed (Jalilian et al., 2024). Reviews find limited robust evidence of clinical effectiveness (Norman et al., 2023), with clear benefits mainly in heart failure (Chauhan &amp; McAlister, 2022).</p></div>
+<div class="card"><h3>2. Reactive, labour-intensive monitoring</h3><p>Most services rely on manual review of readings and scheduled calls. Staffing makes up most of a virtual ward's cost (Patient Safety Learning Hub, 2024), so capacity is capped by clinician time, not by beds. Every patient is reviewed equally, whatever their risk.</p></div>
+<div class="card"><h3>3. Digital exclusion</h3><p>Of the 2.2 million offline adults, 66% are 65+ and 48% are in ill health (Good Things Foundation, 2026). These are exactly the frail, multimorbid patients virtual wards target. NHS providers also score lowest on "empower citizens", and only 30% of trusts with an electronic patient record have fully integrated data flows (Digital Health News, 2026).</p></div>
+</div>
+<div class="callout" style="margin-top:22px"><h3>Problem statement</h3><p style="margin:0;max-width:none">How can NHS trusts scale hospital at home safely and affordably, so that each clinician can oversee more patients, without excluding the older, offline patients who need it most?</p></div>
+</div></section>
+
+<section class="band" id="technology" style="background:var(--panel)"><div class="wrap">
+<h2>2. The technology: four layers working together</h2>
+<p>HomeFirst+ combines technologies from the module topics: the Internet of Things (IoT), cloud computing, artificial intelligence (AI) and generative/voice AI. No single layer is new; the innovation lies in how they are combined and in designing for the patients current services leave out.</p>
+<div class="two">
+<div class="layers">
+<div class="layer"><div class="ic">1</div><div><h3>IoT: medical-grade wearables and a home hub</h3><p>A wrist sensor (pulse, SpO₂, movement) and a chest patch (respiratory rate, temperature) stream readings every five minutes to a plug-in hub with a built-in cellular SIM. There is no Wi-Fi, smartphone or app to set up: the kit arrives pre-paired.</p><span class="tag">Wearables</span><span class="tag">4G/5G hub</span></div></div>
+<div class="layer"><div class="ic">2</div><div><h3>Cloud platform and interoperability</h3><p>Readings flow to a secure UK-hosted cloud. National Early Warning Score 2 (NEWS2) is calculated automatically and results are written back to the trust's electronic patient record through HL7 FHIR interfaces, closing the integration gap identified by the Digital Maturity Assessment.</p><span class="tag">Cloud</span><span class="tag">FHIR APIs</span></div></div>
+<div class="layer"><div class="ic">3</div><div><h3>Explainable AI: predicting deterioration</h3><p>A machine-learning model reads trends across all signals and ranks patients by risk of deterioration in the next 24 hours, showing which readings drove each score. A meta-analysis of five prospectively validated AI early-warning systems found reduced in-hospital and 30-day mortality (Yuan et al., 2025). Those studies were in hospital, so HomeFirst+ keeps NEWS2 as the safety floor and a clinician in every decision.</p><span class="tag">Machine learning</span><span class="tag">Human in the loop</span></div></div>
+<div class="layer"><div class="ic">4</div><div><h3>Voice AI companion</h3><p>Twice a day a voice assistant phones the patient's landline or the hub, in their own language, to ask set symptom questions. Generative AI summarises answers for the nurse but never gives medical advice, which limits the risk of fabricated content.</p><span class="tag">Speech AI</span><span class="tag">Generative summaries</span></div></div>
+</div>
+<div>
+<div class="panel" style="background:var(--bg)">
+<h3>Today's model vs HomeFirst+</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Aspect</th><th>Typical virtual ward</th><th>HomeFirst+</th></tr></thead>
+<tbody>
+<tr><td>Patient setup</td><td>Tablet or app; needs Wi-Fi and confidence</td><td>Pre-paired kit with cellular hub; nothing to set up</td></tr>
+<tr><td>Monitoring</td><td>Manual readings 2–4 times a day</td><td>Continuous, every 5 minutes</td></tr>
+<tr><td>Spotting deterioration</td><td>NEWS2 threshold, reactive</td><td>NEWS2 plus AI trend risk, earlier warning</td></tr>
+<tr><td>Clinician workload</td><td>Reviews every patient equally</td><td>Smart caseload ranks patients by risk</td></tr>
+<tr><td>Records</td><td>Separate portal, re-keyed notes</td><td>Written back to the EPR via FHIR</td></tr>
+<tr><td>Inclusion</td><td>Offline patients often ineligible</td><td>Voice check-ins and landline route</td></tr>
+</tbody></table></div>
+</div>
+<div class="panel" style="margin-top:14px;background:var(--bg)">
+<h3>Rules it must meet</h3>
+<p class="small" style="margin:0">Software that calculates risk and influences treatment is likely to be a medical device and must be registered with the MHRA (NHS Innovation Service, n.d.), which is reforming its rules for software and AI (Medicines and Healthcare products Regulatory Agency [MHRA], 2023). NHS buyers apply the Digital Technology Assessment Criteria for clinical safety, data protection, cyber security and interoperability (NHS England Transformation Directorate, 2026). Health data is special category data under the Data Protection Act 2018, so a data protection impact assessment is required.</p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2>3. How it works: Margaret's journey</h2>
+<p>Margaret, 81, lives alone without internet access and arrives at A&amp;E with a chest infection on top of COPD. Follow her journey, or let it play. <span class="muted small">Margaret is an illustrative persona.</span></p>
+<div class="ctrl"><button class="pri" id="play" aria-pressed="false">Play journey</button><button id="prev">Previous step</button><button id="next">Next step</button></div>
+<div class="journey">
+<div class="route" id="route"><div class="prog" id="prog"></div></div>
+<div>
+<div class="screen" aria-label="Illustrative clinician dashboard">
+<div class="bar"><span>Smart caseload · Respiratory &amp; frailty ward</span><span>08:40 · 38 patients</span></div>
+<div class="pt head"><span>Patient</span><span>AI risk</span><span>24h trend</span><span class="why">Main driver</span></div>
+<div id="caseload"></div>
+</div>
+<p class="small muted" style="margin-top:8px">Illustrative dashboard with invented patients. The nurse starts at the top; low-risk patients get routine voice check-ins.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="maturity" style="background:var(--panel)"><div class="wrap">
+<h2>4. A customised digital maturity model for hospital at home</h2>
+<div>
+<div>
+<p>Generic models such as NHS England's <em>What Good Looks Like</em> (WGLL) assess a whole organisation across seven pillars (NHS England, n.d.). They do not show how mature a <em>hospital at home service</em> is, where the questions are different: can offline patients join, does data reach the record, and does monitoring predict rather than react? Following Becker et al.'s (2009) method for developing maturity models, I adapted the WGLL pillars into six service dimensions and five staged levels.</p>
+<p>Click one cell in each row to score a service, or load a preset. The scores for a typical service are my estimate from national evidence: wide EPR adoption, but only 30% integration (Digital Health News, 2026), and low citizen empowerment.</p>
+</div>
+</div>
+<div class="levels" id="levels"></div>
+</div>
+<div class="ctrl"><button id="pTyp" aria-pressed="false">Typical service in 2026</button><button id="pHF" aria-pressed="false">With HomeFirst+, year 2 target</button><button id="pClr">Clear</button></div>
+<div class="score"><div><b id="avg">–</b><div class="small muted">Average maturity level</div></div><div><b id="gap" style="color:var(--petrol)">–</b><div class="small muted">Weakest dimension</div></div></div>
+<div class="mmwrap"><div class="mm" id="mm" role="grid" aria-label="Hospital at home digital maturity model"></div></div>
+<div class="grid3" style="margin-top:26px">
+<div class="card"><h3>Why this is digital transformation</h3><p>Vial (2019) defines digital transformation as technology triggering a strategic response that changes how value is created. HomeFirst+ does more than digitise readings: it changes the unit of capacity from beds and staff to risk-ranked caseloads, which moves a service from level 2 to level 4.</p></div>
+<div class="card"><h3>What makes it innovative</h3><p>Most remote monitoring assumes a digitally confident patient. Designing for inclusion first, with a cellular hub and voice check-ins, extends the model to the patients most often left out, while predictive AI lets each clinician oversee more of them safely.</p></div>
+<div class="card"><h3>How the model is used</h3><p>Trusts score their service yearly and invest in the weakest dimension first, because a service is only as mature as its lowest row: AI (row D) adds little if data still does not reach the record (row B).</p></div>
+</div>
+</div></section>
+
+<section class="band" id="evaluation"><div class="wrap">
+<h2>Critical evaluation: will it work?</h2>
+<div class="two">
+<div>
+<h3>The value case is real but conditional</h3>
+<p>Published costs per bed day vary more than fivefold. The variation reflects what each study counts, and how many patients would really have been admitted to hospital without the virtual ward. Medway reports care at £196 per bed day against £303 for an inpatient bed, with a 0.6% readmission rate (NHS England, 2026b). The Wigan estimate is high because it counts total virtual ward cost per hospital day avoided (Jalilian et al., 2024). The lesson for HomeFirst+ is that savings come only if more patients are cared for per clinician and admissions are genuinely avoided. Both depend on the AI caseload, so it must be evaluated on those two outcomes.</p>
+<p>There are wider gains too. A virtual ward bed day emits about 8.8 kg CO₂ against 37.9 kg for an inpatient bed (BMJ Group, 2025), and 95.8% of patients in one evaluation preferred care at home (CLCH, 2025). Airedale's COPD remote monitoring hub reports a 41% reduction in emergency admissions (Digital Health News, 2025).</p>
+</div>
+<div class="panel">
+<h3>Cost per bed day: virtual ward vs hospital</h3>
+<div class="db" id="db"></div>
+<div class="legend"><span><i class="key" style="background:var(--petrol);border-radius:50%"></i>Virtual ward / hospital at home</span><span><i class="key" style="background:var(--coral);border-radius:50%"></i>Inpatient bed</span></div>
+<p class="small muted" style="margin-top:8px">Wigan's virtual figure is the cost per hospital bed day freed, not the running cost per day. Sources: CLCH (2025); NHS England (2026b); Jalilian et al. (2024).</p>
+</div>
+</div>
+<h3 style="margin-top:30px">Testing adoption risk with the NASSS framework</h3>
+<p>Greenhalgh et al. (2017) show that health technologies are often abandoned when complexity builds up across several domains. The framework explains why many pilots never scale, so I used it to rate HomeFirst+'s risks.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>NASSS domain</th><th>Complexity</th><th>Why</th><th>Mitigation in HomeFirst+</th></tr></thead>
+<tbody id="nasss"></tbody></table></div>
+<div class="grid3" style="margin-top:24px">
+<div class="card"><h3>Ethics: fairness and bias</h3><p>Models trained on hospital data may perform worse for older people, minority ethnic groups and people with darker skin, where pulse oximeters can overestimate oxygen levels (DHSC, 2024). Performance must be reported by subgroup before and after go-live.</p></div>
+<div class="card"><h3>Accountability and alert fatigue</h3><p>AI suggests and clinicians decide. Too many false alarms would erode trust, which the Technology Acceptance Model links to perceived usefulness (Davis, 1989), so alert thresholds should be tuned with nurses during the pilot.</p></div>
+<div class="card"><h3>Privacy, consent and carers</h3><p>Continuous home monitoring is intrusive. Patients need clear consent, the right to switch sensors off, minimal data retention and support for carers, who can absorb hidden workload when care moves home.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="conclusion" style="background:var(--panel)"><div class="wrap">
+<h2>5. Conclusion</h2>
+<div class="two">
+<div>
+<p>Hospital at home is central to the NHS's shift from hospital to community and from analogue to digital, but national capacity has plateaued at about 12,700 beds while hospitals run at unsafe occupancy. This research identifies three barriers: contested value, labour-intensive reactive monitoring and digital exclusion.</p>
+<p>HomeFirst+ addresses all three by combining IoT wearables with a cellular hub, interoperable cloud data, explainable AI risk ranking and voice check-ins. Its customised maturity model gives trusts a way to locate their service and plan the move from connected (level 2) to predictive (level 4) care.</p>
+<p>The evidence also counsels caution. AI early-warning benefits have mainly been shown in hospital, cost savings depend on genuine admission avoidance, and NASSS highlights organisational and adopter risk. HomeFirst+ should therefore be introduced as a staged, evaluated programme, not as a big-bang procurement.</p>
+</div>
+<div>
+<div class="phases">
+<div class="phase"><h3>Months 0–6: Pilot</h3><p class="small">One 40-bed frailty and respiratory ward. Gain DTAC and MHRA clearance, complete a DPIA, co-design alert rules with nurses.</p></div>
+<div class="phase"><h3>Months 6–12: Evaluate</h3><p class="small">Measure patients per clinician, avoided admissions, 30-day readmissions, subgroup AI accuracy and uptake among offline patients.</p></div>
+<div class="phase"><h3>Months 12–24: Scale</h3><p class="small">Extend across the integrated care board if the targets are met, and align with the planned national virtual ward system (Health Service Journal, 2025).</p></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band refs" id="references"><div class="wrap">
+<h2>6. References</h2>
+<div id="reflist"></div>
+</div></section>
+
+<section class="band" id="ai" style="background:var(--panel)"><div class="wrap">
+<h2>7. Statement of generative AI use</h2>
+<div class="two">
+<div>
+<p>In line with the module brief and university policy, generative AI was used extensively and openly in producing this artefact.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tool</th><th>Where it was used</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>Claude (Anthropic), via claude.ai</td><td>Reading the brief; choosing the topic</td><td>Analysed the assessment brief and proposed a healthcare problem and technology combination</td></tr>
+<tr><td>Claude, with web search</td><td>Research</td><td>Searched for current NHS statistics, evaluations and journal articles. Every figure was checked against its source and is referenced in APA 7</td></tr>
+<tr><td>Claude</td><td>Text, maturity model and NASSS analysis</td><td>Drafted the written sections, the six-dimension maturity model and the risk table, which were then reviewed and edited</td></tr>
+<tr><td>Claude</td><td>Website code, infographics and animation</td><td>Wrote the HTML, CSS and JavaScript, the code-drawn SVG hero illustration, the charts and the animated patient journey</td></tr>
+<tr><td>Claude</td><td>Presentation</td><td>Drafted the slides and speaker script used for the recorded presentation</td></tr>
+</tbody></table></div>
+<p class="small muted" style="margin-top:10px">No image-generation model was used. All illustrations are vector graphics written as code.</p>
+</div>
+<div>
+<h3>Record of prompts</h3>
+<details open><summary>Prompt 1: brief and deliverables</summary><p class="small">"Read brief and deliverables and make" (with the Technology Innovation assessment brief attached). Response: an analysis of the brief's seven required sections and the rubric, a topic recommendation (AI and IoT hospital at home), and a research plan.</p></details>
+<details><summary>Research prompts (automated by the tool)</summary><p class="small">Searches on: NHS virtual ward capacity and occupancy 2025–26; 10 Year Health Plan; virtual ward evaluations, readmissions and costs; NHS bed occupancy and A&amp;E performance; Digital Maturity Assessment 2025; AI early-warning systems; digital exclusion statistics; DTAC and MHRA software regulation; virtual ward carbon footprint.</p></details>
+<details><summary>Build prompts</summary><p class="small">Instructions to build a website covering sections 1–7 with an infographic, an animated customer journey and an interactive maturity model, then to export a PDF of the pages and prepare a presentation for recording.</p></details>
+<p class="small">Reflection: AI made it possible to bring together current evidence and build an interactive site quickly. Checking the evidence still needed human judgement. Early search results suggested that virtual wards clearly save money, but reading the Wigan study showed the evidence is contested, which reshaped the evaluation section.</p>
+</div>
+</div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap two">
+<div><p style="font:800 20px 'Plus Jakarta Sans',Inter,sans-serif;color:#fff;margin-bottom:6px">HomeFirst+</p><p>A proposed solution, produced as a student research artefact for Technology Innovation, 2026–27. HomeFirst+ is a concept, not a real product. It is not affiliated with or endorsed by the NHS.</p></div>
+<div><p>Sections: <a href="#problem">Problem</a> · <a href="#technology">Technology</a> · <a href="#how">How it works</a> · <a href="#maturity">Maturity model</a> · <a href="#evaluation">Evaluation</a> · <a href="#conclusion">Conclusion</a> · <a href="#references">References</a> · <a href="#ai">AI statement</a></p><p>Student ID: insert before submission</p></div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* Problem charts */
+const vw=[["Jul 2023",9700,6200],["Jan 2025",12627,10162],["Oct 2025",12588,10049],["Jan 2026",12725,11474]];
+const mx=13000;
+$("vwRows").innerHTML=vw.map(([m,c,o])=>`<div class="row"><span>${m}</span><div class="track"><div class="fill" style="width:${c/mx*100}%"></div><div class="fill occ" style="width:${o/mx*100}%;height:50%;top:25%"></div></div><span class="val">${Math.round(o/c*100)}%</span></div>`).join("")+`<div class="row small muted"><span></span><span>Bar length shows beds; the number shows occupancy</span><span></span></div>`;
+const ex=[["Aged 65+",66],["In ill health",48]];
+$("exRows").innerHTML=ex.map(([l,v])=>`<div class="row"><span>${l}</span><div class="track"><div class="fill occ" style="width:${v}%"></div></div><span class="val">${v}%</span></div>`).join("");
+
+/* Journey */
+const steps=[
+["Referral in A&E","The consultant judges Margaret safe for hospital at home. An eligibility check flags that she is offline and lives alone, so she is routed to the no-Wi-Fi kit and voice check-ins instead of being excluded."],
+["Kit at home within 4 hours","A community nurse delivers a pre-paired wrist sensor, chest patch and cellular hub. Margaret plugs in one box; there is nothing to log into. Her daughter is added as a carer contact."],
+["Continuous monitoring","Readings stream every five minutes to the cloud. NEWS2 is calculated automatically and written to her hospital record through FHIR, so every clinician sees the same picture."],
+["AI flags early deterioration","On day 3 her NEWS2 is still below the alert threshold, but the model sees respiratory rate creeping up and SpO₂ drifting down overnight. She rises to the top of the smart caseload with the reason shown."],
+["Clinician acts","The nurse calls via the hub, hears she is more breathless, and the consultant changes her antibiotics. A rapid-response visit checks her the same day. If she worsens, the system escalates to hospital admission."],
+["Discharge and learning","After 6 days Margaret is discharged. The kit is collected, cleaned and reused. Her outcome feeds the audit of model accuracy by age group, and of patients per nurse."]];
+const route=$("route");
+route.insertAdjacentHTML("beforeend",steps.map(([h,p],i)=>`<div class="stop" tabindex="0" data-i="${i}"><span class="dot"></span><h3>${i+1}. ${h}</h3><p>${p}</p></div>`).join(""));
+const stops=[...route.querySelectorAll(".stop")];
+let cur=0,timer=null;
+const pts=[["Margaret B., 81",87,[2,2,3,3,4,5,6,7],"RR up, SpO₂ down overnight"],["Tom K., 74",64,[3,4,4,5,5,6,6,6],"Heart rate trend"],["Aisha R., 69",41,[4,4,3,4,4,4,4,4],"Missed check-in"],["Peter O., 88",22,[3,3,3,2,3,3,2,3],"Stable"],["Grace M., 79",15,[2,2,2,2,1,2,2,2],"Stable"],["Ken L., 77",9,[2,1,2,1,1,1,1,1],"Improving"]];
+function spark(a,c){const W=60,H=22,m=Math.max(...a);return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="2" points="${a.map((v,i)=>`${i/(a.length-1)*W},${H-2-v/m*(H-4)}`).join(" ")}"/></svg>`}
+function caseload(i){const list=pts.map(p=>[...p]);if(i<3){list[0][1]=18;list[0][3]="Stable";list.sort((a,b)=>b[1]-a[1])}
+$("caseload").innerHTML=list.map(([n,r,t,w])=>{const c=r>=70?"r3":r>=40?"r2":"r1";const col=r>=70?"#d7263d":r>=40?"#c99400":"#3b7f8f";return `<div class="pt"><span>${n}</span><span class="risk ${c}">${r}</span>${spark(t,col)}<span class="why small">${w}</span></div>`}).join("")}
+function show(i){cur=(i+steps.length)%steps.length;stops.forEach((s,k)=>{s.classList.toggle("on",k===cur);s.classList.toggle("done",k<cur)});const s=stops[cur];$("prog").style.height=(s.offsetTop+s.offsetHeight/2-10)+"px";caseload(cur)}
+stops.forEach(s=>{s.addEventListener("click",()=>{stop();show(+s.dataset.i)});s.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();stop();show(+s.dataset.i)}})});
+function stop(){clearInterval(timer);timer=null;$("play").setAttribute("aria-pressed","false");$("play").textContent="Play journey"}
+$("play").addEventListener("click",()=>{if(timer){stop();return}$("play").setAttribute("aria-pressed","true");$("play").textContent="Pause";timer=setInterval(()=>show(cur+1),4200)});
+$("next").addEventListener("click",()=>{stop();show(cur+1)});$("prev").addEventListener("click",()=>{stop();show(cur-1)});
+const ro=new ResizeObserver(()=>show(cur));ro.observe(route);
+show(0);
+
+/* Maturity model */
+const L=[["1 Reactive","Paper or phone-based; scheduled visits","#9fb0b6"],["2 Connected","Standalone devices; readings reviewed manually","#6c97a3"],["3 Integrated","Data in the patient record; NEWS2 automated","#3b7f8f"],["4 Predictive","AI risk ranking; inclusion-first access","#0f4c5c"],["5 Anticipatory","System-wide, proactive and self-improving","#e2553a"]];
+$("levels").innerHTML=L.map(([n,d,c])=>`<div class="lv" style="background:${c}"><b>${n}</b>${d}</div>`).join("");
+const D=[
+["A. Leadership and governance",["No digital lead for the service","Project-led; pilot funding","Clinical safety officer; digital in service plan","Board-level AI assurance; outcomes tracked","ICB-wide strategy; continuous evaluation"]],
+["B. Infrastructure and interoperability",["No shared records","Separate monitoring portal","Readings written to the EPR","Real-time FHIR flows both ways","Shared care record across all partners"]],
+["C. Monitoring technology",["Manual observations at visits","Patient-entered spot readings","Bluetooth devices with an app","Continuous wearables with a cellular hub","Multi-sensor, condition-specific kits"]],
+["D. Data, AI and decision support",["No data use","Retrospective activity reports","Automated NEWS2 alerts","Explainable AI risk ranking; smart caseload","Population models prevent admissions"]],
+["E. Workforce and ways of working",["Visit-based nursing","Remote review added to existing roles","Dedicated monitoring hub team","Risk-based caseloads; digital skills training","Flexible multi-agency virtual teams"]],
+["F. Patient inclusion and experience",["Information leaflets only","App required; offline patients excluded","Some assisted setup","No-Wi-Fi kits, voice check-ins, carers linked","Co-designed with communities; equity monitored"]]];
+const sel=D.map(()=>null);
+$("mm").innerHTML=`<div class="h">Dimension</div>${L.map(l=>`<div class="h">${l[0]}</div>`).join("")}`+D.map(([d,c],r)=>`<div class="dim">${d}</div>`+c.map((t,k)=>`<div class="cell" role="button" tabindex="0" data-r="${r}" data-k="${k}">${t}</div>`).join("")).join("");
+const cells=[...document.querySelectorAll(".cell")];
+function paint(){cells.forEach(c=>c.classList.toggle("sel",sel[+c.dataset.r]===+c.dataset.k));const v=sel.filter(x=>x!==null);
+$("avg").textContent=v.length?(v.reduce((a,b)=>a+b+1,0)/v.length).toFixed(1):"–";
+if(v.length===D.length){let mi=0;sel.forEach((x,i)=>{if(x<sel[mi])mi=i});$("gap").textContent=D[mi][0].split(".")[0]+" · level "+(sel[mi]+1)}else $("gap").textContent="–"}
+cells.forEach(c=>{const f=()=>{sel[+c.dataset.r]=+c.dataset.k;["pTyp","pHF"].forEach(b=>$(b).setAttribute("aria-pressed","false"));paint()};c.addEventListener("click",f);c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})});
+function preset(a,b){a.forEach((x,i)=>sel[i]=x);["pTyp","pHF"].forEach(id=>$(id).setAttribute("aria-pressed",String(id===b)));paint()}
+$("pTyp").addEventListener("click",()=>preset([1,1,1,2,1,1],"pTyp"));
+$("pHF").addEventListener("click",()=>preset([3,3,3,3,3,3],"pHF"));
+$("pClr").addEventListener("click",()=>preset([null,null,null,null,null,null],""));
+preset([1,1,1,2,1,1],"pTyp");
+
+/* Dumbbell */
+const db=[["West Herts / CLCH (2025)",118.49,569],["Medway (2026)",196,303],["Wigan: per day freed (2024)",935,536]];
+const dmax=1000;
+$("db").innerHTML=db.map(([n,v,h])=>{const a=Math.min(v,h)/dmax*100,b=Math.max(v,h)/dmax*100;return `<div class="dbr"><span>${n}</span><div class="dbt"><div class="ln" style="left:${a}%;width:${b-a}%"></div><div class="pv" style="left:${v/dmax*100}%"></div><div class="ph" style="left:${h/dmax*100}%"></div><span class="lb" style="left:${v/dmax*100}%">£${Math.round(v)}</span><span class="lb" style="left:${h/dmax*100}%">£${h}</span></div></div>`}).join("");
+
+/* NASSS */
+const N=[["Condition","hi","High","Frail, multimorbid patients deteriorate unpredictably","Start with frailty and respiratory pathways; NEWS2 safety floor"],["Technology","md","Medium","Several devices plus AI software that counts as a medical device","Single pre-paired kit; MHRA registration; DTAC"],["Value proposition","hi","High","Cost evidence is contested (Jalilian et al., 2024)","Evaluate patients per clinician and avoided admissions"],["Adopters","hi","High","Nurses fear alert overload; 72% of adults lack confidence in AI (Good Things Foundation, 2026)","Co-design alerts; AI never talks to patients about treatment"],["Organisation","hi","High","Ring-fenced funding has ended; budgets are tight","Phase-funded pilot with an agreed exit threshold"],["Wider system","md","Medium","National virtual ward system planned; AI regulation evolving","Open FHIR standards to avoid lock-in"],["Embedding over time","md","Medium","Model drift and staff turnover","Quarterly model audit by subgroup; training built into induction"]];
+$("nasss").innerHTML=N.map(([d,c,t,w,m])=>`<tr><td><strong>${d}</strong></td><td><span class="rate ${c}">${t}</span></td><td>${w}</td><td>${m}</td></tr>`).join("");
+
+/* References */
+const R=[
+"Becker, J., Knackstedt, R., &amp; Pöppelbuß, J. (2009). Developing maturity models for IT management. <i>Business &amp; Information Systems Engineering, 1</i>(3), 213–222. https://doi.org/10.1007/s12599-009-0044-5",
+"BMJ Group. (2025, June 18). <i>‘Virtual ward’ bed uses 4 times less carbon than traditional inpatient bed</i> [Press release]. https://bmjgroup.com/virtual-ward-bed-uses-4-times-less-carbon-than-traditional-inpatient-bed/",
+"Central London Community Healthcare NHS Trust. (2025, June 13). <i>Hospital at Home evaluation reveals huge cost savings, better outcomes and sky-high patient satisfaction</i>. https://clch.nhs.uk/about-us/news/hospital-home-evaluation-reveals-huge-cost-savings-better-outcomes-and-sky-high-patient-satisfaction",
+"Chauhan, U., &amp; McAlister, F. A. (2022). Comparison of mortality and hospital readmissions among patients receiving virtual ward transitional care vs usual postdischarge care: A systematic review and meta-analysis. <i>JAMA Network Open, 5</i>(6), Article e2219113. https://doi.org/10.1001/jamanetworkopen.2022.19113",
+"Data Protection Act 2018, c. 12. https://www.legislation.gov.uk/ukpga/2018/12/contents",
+"Davis, F. D. (1989). Perceived usefulness, perceived ease of use, and user acceptance of information technology. <i>MIS Quarterly, 13</i>(3), 319–340. https://doi.org/10.2307/249008",
+"Department of Health and Social Care. (2024). <i>Equity in medical devices: Independent review. Final report</i>. https://www.gov.uk/government/publications/equity-in-medical-devices-independent-review-final-report",
+"Department of Health and Social Care. (2025). <i>Fit for the future: 10 Year Health Plan for England</i> (CP 1350). https://www.gov.uk/government/publications/10-year-health-plan-for-england-fit-for-the-future",
+"Digital Health News. (2025, November). <i>We must bring digital home care to those who need it most</i>. https://www.digitalhealth.net/2025/11/we-must-bring-digital-home-care-to-those-who-need-it-most/",
+"Digital Health News. (2026, March). <i>Only 30% of trusts with EPRs have integrated data flows, finds DMA</i>. https://www.digitalhealth.net/2026/03/2025-dma-only-30-of-trusts-with-eprs-have-integrated-data-flows/",
+"Good Things Foundation. (2026). <i>Digital Nation 2026</i>. https://www.goodthingsfoundation.org/policy-and-research/research-and-evidence/research-2024/digital-nation",
+"Greenhalgh, T., Wherton, J., Papoutsi, C., Lynch, J., Hughes, G., A’Court, C., Hinder, S., Fahy, N., Procter, R., &amp; Shaw, S. (2017). Beyond adoption: A new framework for theorizing and evaluating nonadoption, abandonment, and challenges to the scale-up, spread, and sustainability of health and care technologies. <i>Journal of Medical Internet Research, 19</i>(11), Article e367. https://doi.org/10.2196/jmir.8775",
+"Health Service Journal. (2025, July 3). <i>National virtual ward system promised in 10 Year Plan</i>. https://www.hsj.co.uk/technology-and-innovation/national-virtual-ward-system-promised-in-10-year-plan/7039609.article",
+"Institute for Government. (2025). <i>NHS virtual ward beds, total and occupied, July 2023 to September 2025</i> [Chart]. Datawrapper. https://datawrapper.dwcdn.net/Tsw19/6/",
+"Jalilian, A., Sedda, L., Unsworth, A., &amp; Farrier, M. (2024). Length of stay and economic sustainability of virtual ward care in a medium-sized hospital of the UK: A retrospective longitudinal study. <i>BMJ Open, 14</i>(1), Article e081378. https://doi.org/10.1136/bmjopen-2023-081378",
+"Medicines and Healthcare products Regulatory Agency. (2023). <i>Software and AI as a medical device change programme roadmap</i>. https://www.gov.uk/government/publications/software-and-ai-as-a-medical-device-change-programme/software-and-ai-as-a-medical-device-change-programme-roadmap",
+"National Audit Office. (2026). <i>Managing the flow of patients through hospital from A&amp;E</i>. https://www.nao.org.uk/wp-content/uploads/2026/09/Managing-the-flow-of-patients-through-hospital-from-AE.pdf",
+"NHS England. (n.d.). <i>Digital maturity assessment</i>. Retrieved November 25, 2026, from https://www.england.nhs.uk/digitaltechnology/connecteddigitalsystems/digital-maturity-assessment/",
+"NHS England. (2024, August 27). <i>Virtual wards operational framework</i>. https://www.england.nhs.uk/long-read/virtual-wards-operational-framework/",
+"NHS England. (2026a, February). <i>Waiting list lowest in three years as NHS battled busiest winter on record</i>. https://www.england.nhs.uk/2026/02/waiting-list-lowest-3-years-battled-busiest-winter-on-record/",
+"NHS England. (2026b). <i>Medway virtual hospital keeps acute patients safely at home</i>. https://www.england.nhs.uk/the-best-of-the-nhs/nhs-excellence-awards/medway-virtual-hospital-keeps-acute-patients-safely-at-home/",
+"NHS England Transformation Directorate. (2026). <i>Digital Technology Assessment Criteria (DTAC): Guidance for buyers and suppliers</i>. https://transform.england.nhs.uk/key-tools-and-info/digital-technology-assessment-criteria-dtac",
+"NHS Innovation Service. (n.d.). <i>Regulation: Digital healthcare technologies</i>. Retrieved November 25, 2026, from https://innovation.nhs.uk/innovation-guides/regulation/digital-product-or-service/",
+"Norman, G., Bennett, P., &amp; Vardy, E. R. L. C. (2023). Virtual wards: A rapid evidence synthesis and implications for the care of older people. <i>Age and Ageing, 52</i>(1), Article afac319. https://doi.org/10.1093/ageing/afac319",
+"PA Media. (2026, November). Latest NHS hospital figures for England: Key numbers and trends. <i>The Irish News</i>. https://www.irishnews.com/news/uk/latest-nhs-hospital-figures-for-england-key-numbers-and-trends-XBQA3OLP6ZIZ3MHQ7QXY5DL7W4/",
+"Patient Safety Learning Hub. (2024). <i>Virtual ward cost similar to inpatient care, says contentious study’s author</i>. https://www.pslhub.org/blogs/entry/8157-virtual-ward-cost-similar-to-inpatient-care-says-contentious-study%E2%80%99s-author/",
+"Patient Safety Learning Hub. (2026). <i>Virtual ward expansion stalls despite record take-up</i>. https://www.pslhub.org/blogs/entry/9644-virtual-ward-expansion-stalls-despite-record-take-up/",
+"UK Parliament. (2025, November). <i>Virtual wards</i> [Written question 90755, answered by K. Smyth]. https://parallelparliament.co.uk/question/90755/virtual-wards",
+"Vial, G. (2019). Understanding digital transformation: A review and a research agenda. <i>The Journal of Strategic Information Systems, 28</i>(2), 118–144. https://doi.org/10.1016/j.jsis.2019.01.003",
+"Yuan, S., Yang, Z., Li, J., Wu, C., &amp; Liu, S. (2025). AI-powered early warning systems for clinical deterioration significantly improve patient outcomes: A meta-analysis. <i>BMC Medical Informatics and Decision Making, 25</i>. https://doi.org/10.1186/s12911-025-03048-x"];
+$("reflist").innerHTML=R.map(r=>`<p>${r}</p>`).join("");
+for(const t of document.querySelectorAll("table.stack")){const hs=[...t.querySelectorAll("thead th")].map(h=>h.textContent);for(const r of t.querySelectorAll("tbody tr"))[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||"")}
+}
+</script>
+</body>
+</html>
